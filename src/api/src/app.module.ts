@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { LoggerModule } from './core/logging/logger.module';
 import { PrismaService } from './core/persistence/prisma.service';
 
 @Module({
@@ -15,6 +16,7 @@ import { PrismaService } from './core/persistence/prisma.service';
 			],
 			isGlobal: true, // グローバルに設定して、他のモジュールでも使用可能にする
 		}),
+		LoggerModule,
 	],
 	controllers: [AppController],
 	providers: [AppService, PrismaService],
