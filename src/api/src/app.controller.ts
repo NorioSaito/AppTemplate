@@ -1,16 +1,19 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { AppService } from './app.service';
+import { AppLoggerService } from './core/logging/logger.service';
 import { PrismaService } from './core/persistence/prisma.service';
 
 @Controller()
 export class AppController {
 	constructor(
 		private readonly appService: AppService,
-		private readonly prisma: PrismaService
+		private readonly prisma: PrismaService,
+		private readonly logger: AppLoggerService
 	) {}
 
 	@Get()
 	getHello(): string {
+		this.logger.log('Hello World');
 		return this.appService.getHello();
 	}
 

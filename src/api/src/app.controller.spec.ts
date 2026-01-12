@@ -2,6 +2,7 @@ import { ConfigModule } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AppLoggerService } from './core/logging/logger.service';
 import { PrismaService } from './core/persistence/prisma.service';
 
 describe('AppController', () => {
@@ -22,6 +23,17 @@ describe('AppController', () => {
 						},
 						$connect: jest.fn(),
 						$disconnect: jest.fn(),
+						$queryRaw: jest.fn().mockResolvedValue(1),
+					},
+				},
+				{
+					provide: AppLoggerService,
+					useValue: {
+						log: jest.fn(),
+						error: jest.fn(),
+						warn: jest.fn(),
+						debug: jest.fn(),
+						verbose: jest.fn(),
 					},
 				},
 			],
