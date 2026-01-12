@@ -1,0 +1,180 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.3.11/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": false,
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!**/dist",
+			"!**/build",
+			"!**/.next",
+			"!**/.turbo",
+			"!**/coverage",
+			"!**/*.log",
+			"!**/*.css",
+			"!src/mobile/scripts"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"indentWidth": 4,
+		"lineEnding": "lf",
+		"lineWidth": 100,
+		"formatWithErrors": false
+	},
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": {
+					"level": "on",
+					"options": {
+						"identifierOrder": "lexicographic"
+					}
+				}
+			}
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"recommended": true,
+			"complexity": {
+				"noBannedTypes": "error",
+				"noUselessTypeConstraint": "error"
+			},
+			"correctness": {
+				"noUnusedVariables": "error"
+			},
+			"style": {
+				"useImportType": "error",
+				"useNodejsImportProtocol": "error"
+			},
+			"suspicious": {
+				"noExplicitAny": "error",
+				"noImplicitAnyLet": "error",
+				"noConsole": "error"
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["src/api/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useImportType": "off"
+					}
+				}
+			},
+			"assist": {
+				"actions": {
+					"source": {
+						"organizeImports": {
+							"level": "on",
+							"options": {
+								"identifierOrder": "lexicographic"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/web/**"],
+			"linter": {
+				"enabled": true,
+				"rules": {
+					"recommended": true,
+					"suspicious": {
+						"noConsole": "warn",
+						"noUnknownAtRules": "off"
+					},
+					"style": {
+						"useImportType": "off"
+					}
+				},
+				"domains": {
+					"next": "recommended",
+					"react": "recommended"
+				}
+			},
+			"formatter": {
+				"enabled": true,
+				"indentStyle": "tab",
+				"indentWidth": 4,
+				"lineEnding": "lf",
+				"lineWidth": 100
+			},
+			"assist": {
+				"actions": {
+					"source": {
+						"organizeImports": {
+							"level": "on",
+							"options": {
+								"identifierOrder": "lexicographic"
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/mobile/**"],
+			"linter": {
+				"enabled": true,
+				"rules": {
+					"recommended": true,
+					"suspicious": {
+						"noConsole": "warn"
+					},
+					"style": {
+						"useImportType": "off"
+					}
+				},
+				"domains": {
+					"react": "recommended"
+				}
+			},
+			"formatter": {
+				"enabled": true,
+				"indentStyle": "tab",
+				"indentWidth": 4,
+				"lineEnding": "lf",
+				"lineWidth": 100
+			},
+			"assist": {
+				"actions": {
+					"source": {
+						"organizeImports": {
+							"level": "on",
+							"options": {
+								"identifierOrder": "lexicographic"
+							}
+						}
+					}
+				}
+			}
+		}
+	],
+	"javascript": {
+		"parser": {
+			"unsafeParameterDecoratorsEnabled": true
+		},
+		"formatter": {
+			"quoteStyle": "single",
+			"semicolons": "always",
+			"trailingCommas": "es5"
+		}
+	},
+	"json": {
+		"formatter": {
+			"enabled": true
+		}
+	}
+}

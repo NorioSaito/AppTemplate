@@ -1,0 +1,69 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# コミットメッセージファイルを読み込む
+commit_msg=$(cat "$1")
+
+# コメント行を削除（#で始まる行と空行）
+commit_msg=$(echo "$commit_msg" | sed '/^#/d' | sed '/^$/d' | head -1)
+
+# Conventional Commits形式の正規表現
+# 形式: <type>(<scope>): <subject>
+# type: feat, fix, docs, style, refactor, perf, test, chore, ci, build
+# scope: 任意（括弧内）
+# subject: 必須（コロンの後）
+
+conventional_commit_regex='^(feat|fix|docs|style|refactor|perf|test|chore|ci|build)(\(.+\))?: .+'
+
+if ! echo "$commit_msg" | grep -qE "$conventional_commit_regex"; then
+  echo "❌ エラー: コミットメッセージの形式が正しくありません"
+  echo ""
+  echo "コミットメッセージはConventional Commits形式に従う必要があります:"
+  echo "  <type>(<scope>): <subject>"
+  echo ""
+  echo "使用可能なtype:"
+  echo "  - feat:     新機能の追加"
+  echo "  - fix:      バグ修正"
+  echo "  - docs:     ドキュメントのみの変更"
+  echo "  - style:    コードの意味に影響しない変更（フォーマット、セミコロンなど）"
+  echo "  - refactor: バグ修正や機能追加ではないコード変更"
+  echo "  - perf:     パフォーマンスを改善するコード変更"
+  echo "  - test:     テストの追加や修正"
+  echo "  - chore:    ビルドプロセスや補助ツールの変更"
+  echo "  - ci:       CI設定ファイルやスクリプトの変更"
+  echo "  - build:    ビルドシステムや外部依存関係に影響する変更"
+  echo ""
+  echo "正しい形式の例:"
+  echo "  feat: ユーザー認証機能を追加"
+  echo "  fix(api): メモリリークを修正"
+  echo "  docs: READMEにインストール手順を追加"
+  echo "  refactor(web): コンポーネント構造を簡素化"
+  echo "  chore: 依存関係を更新"
+  echo ""
+  echo "あなたのメッセージ:"
+  echo "  $commit_msg"
+  echo ""
+  echo "ヒント: テンプレートファイル（.gitmessage）を参照して、正しい形式で記述してください"
+  exit 1
+fi
+
+# subjectの長さチェック（72文字以内）
+subject=$(echo "$commit_msg" | sed 's/^[^:]*: //')
+subject_length=${#subject}
+
+if [ "$subject_length" -gt 72 ]; then
+  echo "❌ エラー: コミットメッセージのsubjectが長すぎます"
+  echo ""
+  echo "subjectは72文字以内である必要があります（現在: ${subject_length}文字）"
+  echo "推奨: 50文字以内"
+  echo ""
+  echo "理由: Gitのログ表示で見やすくするため、簡潔な説明を心がけてください"
+  echo ""
+  echo "あなたのsubject:"
+  echo "  $subject"
+  echo ""
+  echo "ヒント: より簡潔な表現に変更するか、詳細はbodyセクションに記述してください"
+  exit 1
+fi
+
+echo "✅ コミットメッセージの形式が正しいことを確認しました"

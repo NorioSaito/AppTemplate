@@ -1,0 +1,98 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: src/web/Dockerfile
+      target: development
+    container_name: realdine-web-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      # pnpm workspace対応のため、ワークスペースルートをマウント
+      - ${LOCAL_WORKSPACE_FOLDER}:/workspaces/RealDine
+      # コンテナのnode_modulesを使用するため、ホストのnode_modulesを除外
+      # ホストのnode_modules（macOS/Windows用）がコンテナのLinux用node_modulesを上書きするのを防ぐ
+      - /workspaces/RealDine/node_modules
+      - /workspaces/RealDine/src/shared/node_modules
+      - /workspaces/RealDine/src/api/node_modules
+      - /workspaces/RealDine/src/mobile/node_modules
+      # コンテナのビルド成果物を使用するため、ビルド成果物ディレクトリを除外
+      - /workspaces/RealDine/src/web/.next
+      - /workspaces/RealDine/src/api/dist
+      - /workspaces/RealDine/src/api/build
+      - /workspaces/RealDine/src/mobile/dist
+      - /workspaces/RealDine/src/mobile/build
+    env_file:
+      - src/web/env.development
+    environment:
+      - NODE_ENV=development
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    networks:
+      - realdine-network
+
+  api:
+    build:
+      context: .
+      dockerfile: src/api/Dockerfile
+      target: development
+    container_name: realdine-api-dev
+    ports:
+      - "3001:3001"
+    volumes:
+      # pnpm workspace対応のため、ワークスペースルートをマウント
+      - ${LOCAL_WORKSPACE_FOLDER}:/workspaces/RealDine
+      # コンテナのnode_modulesを使用するため、ホストのnode_modulesを除外
+      # ホストのnode_modules（macOS/Windows用）がコンテナのLinux用node_modulesを上書きするのを防ぐ
+      - /workspaces/RealDine/node_modules
+      - /workspaces/RealDine/src/web/node_modules
+      - /workspaces/RealDine/src/shared/node_modules
+      - /workspaces/RealDine/src/mobile/node_modules
+      # コンテナのビルド成果物を使用するため、ビルド成果物ディレクトリを除外
+      - /workspaces/RealDine/src/web/.next
+      # api の dist は開発環境で動的に生成・削除されるため、匿名ボリュームで除外しない
+      - /workspaces/RealDine/src/api/build
+      - /workspaces/RealDine/src/mobile/dist
+      - /workspaces/RealDine/src/mobile/build
+    env_file:
+      # 開発環境では .env.development を読み込む
+      - src/api/.env.development
+    environment:
+      - NODE_ENV=development
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - realdine-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: realdine-postgres-dev
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: realdine_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - realdine-network
+
+volumes:
+  postgres_data:
+
+networks:
+  realdine-network:
+    name: realdine-network
+    external: true

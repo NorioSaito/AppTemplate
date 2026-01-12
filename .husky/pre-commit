@@ -1,0 +1,99 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🔍 コミット前チェックを実行中..."
+
+# リンターチェック
+echo ""
+echo "📝 リンターチェックを実行中..."
+
+# ルート: Biome
+echo "  ✓ ルートディレクトリをBiomeでチェック中..."
+pnpm lint || {
+  echo ""
+  echo "❌ エラー: ルートディレクトリのBiomeチェックに失敗しました"
+  echo "   対処方法: 'pnpm lint' を実行してエラーを確認してください"
+  exit 1
+}
+
+# api: Biome
+echo "  ✓ apiプロジェクトをBiomeでチェック中..."
+pnpm --filter api lint || {
+  echo ""
+  echo "❌ エラー: apiプロジェクトのBiomeチェックに失敗しました"
+  echo "   対処方法: 'pnpm --filter api lint' を実行してエラーを確認してください"
+  exit 1
+}
+
+# web: Biome
+echo "  ✓ webプロジェクトをBiomeでチェック中..."
+pnpm --filter web lint || {
+  echo ""
+  echo "❌ エラー: webプロジェクトのBiomeチェックに失敗しました"
+  echo "   対処方法: 'pnpm --filter web lint' を実行してエラーを確認してください"
+  exit 1
+}
+
+# mobile: Biome
+echo "  ✓ mobileプロジェクトをBiomeでチェック中..."
+pnpm --filter mobile lint || {
+  echo ""
+  echo "❌ エラー: mobileプロジェクトのBiomeチェックに失敗しました"
+  echo "   対処方法: 'pnpm --filter mobile lint' を実行してエラーを確認してください"
+  exit 1
+}
+
+echo "  ✅ すべてのリンターチェックが通過しました"
+
+# ビルドチェック
+echo ""
+echo "🔨 ビルドチェックを実行中..."
+
+# api: build
+echo "  ✓ apiプロジェクトをビルド中..."
+pnpm --filter api build || {
+  echo ""
+  echo "❌ エラー: apiプロジェクトのビルドに失敗しました"
+  echo "   対処方法: 'pnpm --filter api build' を実行してエラーを確認してください"
+  exit 1
+}
+
+# web: build
+echo "  ✓ webプロジェクトをビルド中..."
+pnpm --filter web build || {
+  echo ""
+  echo "❌ エラー: webプロジェクトのビルドに失敗しました"
+  echo "   対処方法: 'pnpm --filter web build' を実行してエラーを確認してください"
+  exit 1
+}
+
+# mobile: TypeScript 型チェック
+echo "  ✓ mobileプロジェクトのTypeScript型チェックを実行中..."
+pnpm --filter mobile type-check || {
+  echo ""
+  echo "❌ エラー: mobileプロジェクトのTypeScript型チェックに失敗しました"
+  echo "   対処方法: 'pnpm --filter mobile type-check' を実行してエラーを確認してください"
+  exit 1
+}
+
+echo "  ✅ すべてのビルドチェックが通過しました"
+
+# テストチェック
+echo ""
+echo "🧪 テストを実行中..."
+
+# api: test
+echo "  ✓ apiプロジェクトのテストを実行中..."
+pnpm --filter api test || {
+  echo ""
+  echo "❌ エラー: apiプロジェクトのテストに失敗しました"
+  echo "   対処方法: 'pnpm --filter api test' を実行してエラーを確認してください"
+  exit 1
+}
+
+# web: テスト設定がないためスキップ
+echo "  ⏭  webプロジェクトはテスト設定がないためスキップします"
+
+echo "  ✅ すべてのテストが通過しました"
+echo ""
+echo "🎉 すべてのコミット前チェックが正常に完了しました！"
