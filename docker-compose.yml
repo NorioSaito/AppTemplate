@@ -4,15 +4,13 @@ services:
       context: .
       dockerfile: src/web/Dockerfile
       target: development
-    container_name: realdine-web-dev
+    container_name: web-container
     ports:
       - "3000:3000"
     volumes:
       # pnpm workspace対応のため、ワークスペースルートをマウント
       - ${LOCAL_WORKSPACE_FOLDER}:/workspaces/RealDine
       # コンテナのnode_modulesを使用するため、ホストのnode_modulesを除外
-      # ホストのnode_modules（macOS/Windows用）がコンテナのLinux用node_modulesを上書きするのを防ぐ
-      - /workspaces/RealDine/node_modules
       - /workspaces/RealDine/src/shared/node_modules
       - /workspaces/RealDine/src/api/node_modules
       - /workspaces/RealDine/src/mobile/node_modules
@@ -22,8 +20,6 @@ services:
       - /workspaces/RealDine/src/api/build
       - /workspaces/RealDine/src/mobile/dist
       - /workspaces/RealDine/src/mobile/build
-    env_file:
-      - src/web/env.development
     environment:
       - NODE_ENV=development
     stdin_open: true
@@ -37,7 +33,7 @@ services:
       context: .
       dockerfile: src/api/Dockerfile
       target: development
-    container_name: realdine-api-dev
+    container_name: api-container
     ports:
       - "3001:3001"
     volumes:
@@ -45,7 +41,6 @@ services:
       - ${LOCAL_WORKSPACE_FOLDER}:/workspaces/RealDine
       # コンテナのnode_modulesを使用するため、ホストのnode_modulesを除外
       # ホストのnode_modules（macOS/Windows用）がコンテナのLinux用node_modulesを上書きするのを防ぐ
-      - /workspaces/RealDine/node_modules
       - /workspaces/RealDine/src/web/node_modules
       - /workspaces/RealDine/src/shared/node_modules
       - /workspaces/RealDine/src/mobile/node_modules
@@ -68,10 +63,11 @@ services:
         condition: service_healthy
     networks:
       - realdine-network
+    command: pnpm -F api start
 
   postgres:
     image: postgres:16-alpine
-    container_name: realdine-postgres-dev
+    container_name: postgres-container
     ports:
       - "5432:5432"
     environment:

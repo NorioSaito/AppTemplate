@@ -23,6 +23,9 @@ COPY src/api/package.json ./src/api/
 # Install all dependencies (including devDependencies)
 RUN pnpm install --frozen-lockfile
 
+# Rebuild native modules (bcrypt, etc.) to ensure they are built for the container's platform
+RUN pnpm --filter api rebuild bcrypt || true
+
 # Set working directory to api
 WORKDIR /workspaces/RealDine/src/api
 
@@ -30,7 +33,7 @@ WORKDIR /workspaces/RealDine/src/api
 EXPOSE 3001
 
 # Start development server
-CMD ["pnpm", "start:dev"]
+CMD ["pnpm", "start:debug"]
 
 # Stage 3: Builder - For building the application
 FROM base AS builder
@@ -41,6 +44,9 @@ COPY src/api/package.json ./src/api/
 
 # Install all dependencies (including devDependencies for build)
 RUN pnpm install --frozen-lockfile
+
+# Rebuild native modules (bcrypt, etc.) to ensure they are built for the container's platform
+RUN pnpm --filter api rebuild bcrypt || true
 
 # Copy source code
 COPY src/shared ./src/shared
@@ -65,6 +71,9 @@ COPY src/api/package.json ./src/api/
 
 # Install only production dependencies
 RUN pnpm install --frozen-lockfile --prod
+
+# Rebuild native modules (bcrypt, etc.) to ensure they are built for the container's platform
+RUN pnpm --filter api rebuild bcrypt || true
 
 # Copy built application from builder stage
 COPY --from=builder /workspaces/RealDine/src/api/dist ./src/api/dist

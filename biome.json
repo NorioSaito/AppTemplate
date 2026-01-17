@@ -17,7 +17,10 @@
 			"!**/coverage",
 			"!**/*.log",
 			"!**/*.css",
-			"!src/mobile/scripts"
+			"!src/mobile/scripts",
+			"!**/generated",
+			"!**/prisma",
+			"!**/next-env.d.ts"
 		]
 	},
 	"formatter": {

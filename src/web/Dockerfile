@@ -30,7 +30,7 @@ WORKDIR /workspaces/RealDine/src/web
 EXPOSE 3000
 
 # Start development server
-CMD ["pnpm", "dev"]
+CMD ["pnpm", "debug"]
 
 # Stage 3: Builder - For building the application
 FROM base AS builder
