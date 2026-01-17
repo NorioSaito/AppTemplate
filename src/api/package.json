@@ -10,7 +10,7 @@
 		"format": "biome format --write .",
 		"start": "nest start",
 		"start:dev": "nest start --watch",
-		"start:debug": "nest start --debug --watch",
+		"start:debug": "nest start --debug --port 9231 --watch",
 		"start:prod": "node dist/main",
 		"lint": "biome check .",
 		"test": "jest",
