@@ -20,7 +20,8 @@
 			"!src/mobile/scripts",
 			"!**/generated",
 			"!**/prisma",
-			"!**/next-env.d.ts"
+			"!**/next-env.d.ts",
+			"!.agents"
 		]
 	},
 	"formatter": {
